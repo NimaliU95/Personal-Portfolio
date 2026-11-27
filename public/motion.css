@@ -1,0 +1,42 @@
+/* Progressive enhancement: content remains visible without JavaScript. */
+@media (prefers-reduced-motion: no-preference) {
+  html {scroll-behavior:smooth}
+  .motion-enhanced .motion-item {transition:opacity .72s cubic-bezier(.22,1,.36,1), translate .85s cubic-bezier(.22,1,.36,1);transition-delay:var(--motion-delay,0ms)}
+  .motion-enhanced .motion-item:not(.motion-visible) {opacity:0;translate:var(--motion-x,0px) 32px}
+  .motion-enhanced .motion-item.motion-visible {opacity:1;translate:0 0}
+  .motion-enhanced .motion-item:focus-within {opacity:1;translate:0 0;transition-delay:0ms}
+  .hero > div:first-child > * {animation:hero-rise .95s cubic-bezier(.22,1,.36,1) both}
+  .hero > div:first-child > :nth-child(2){animation-delay:.12s}
+  .hero > div:first-child > :nth-child(3){animation-delay:.28s}
+  .hero > div:first-child > :nth-child(4){animation-delay:.42s}
+  .hero .device-stage {animation:hero-rise 1.15s .16s cubic-bezier(.22,1,.36,1) both}
+  .hero .device-footer {animation:hero-rise .9s .5s both}
+  #phoneHome:not([hidden]) .phone-menu a {animation:menu-rise .45s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--menu-index,0) * 55ms)}
+  #wallpaper:not([hidden]) {animation:wallpaper-in .4s ease both}
+  @keyframes hero-rise {from{opacity:0;translate:0 36px}to{opacity:1;translate:0 0}}
+  @keyframes menu-rise {from{opacity:0;translate:0 10px}to{opacity:1;translate:0 0}}
+  @keyframes wallpaper-in {from{opacity:.4}to{opacity:1}}
+  .about-profile img {transition:scale .7s cubic-bezier(.22,1,.36,1)}
+  .case .diagram {transition:translate .45s cubic-bezier(.22,1,.36,1),scale .45s cubic-bezier(.22,1,.36,1)}
+  .certificate-image img {transition:scale .55s cubic-bezier(.22,1,.36,1)}
+  .certificate-image {overflow:hidden}
+  @media (hover:hover) and (pointer:fine) {
+    .case:hover .diagram {translate:0 -5px;scale:1.015}
+    .certificate-image:hover img {scale:1.045}
+    .about-profile:hover img {scale:1.015}
+  }
+  @media(max-width:700px){.motion-enhanced .motion-item:not(.motion-visible){translate:0 20px}}
+}
+@media(prefers-reduced-motion:reduce){.motion-item{opacity:1!important;translate:none!important;transition:none!important}.hero > div:first-child > *, .hero .device-footer, #phoneHome .phone-menu a,#wallpaper{animation:none!important}}
+
+/* Phone spring motion, independent of existing 3D transforms. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero #handset { animation: phone-spring 1.15s .65s both; }
+  @keyframes phone-spring {
+    0%,100% { translate:0 0; }
+    25% { translate:0 -18px; }
+    48% { translate:0 3px; }
+    68% { translate:0 -7px; }
+    84% { translate:0 1px; }
+  }
+}
