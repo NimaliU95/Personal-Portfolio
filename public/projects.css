@@ -1,0 +1,111 @@
+
+#work .project-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin-top: 32px;
+}
+
+#work .project-card {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    min-width: 0;
+    padding: clamp(20px, 3vw, 38px);
+    border: 1px solid #7775;
+    border-radius: 18px;
+    background: transparent;
+    position: relative;
+    overflow: hidden;
+    transition: border-color .25s, box-shadow .25s;
+}
+
+#work .project-card:hover {
+    border-color: #91bd40;
+    box-shadow: 0 10px 32px #53623b20;
+}
+
+#work .project-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    font-size: 12px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+#work .project-top svg {
+    width: 54px;
+    height: 54px;
+    padding: 12px;
+    box-sizing: border-box;
+    border-radius: 14px;
+    background: #c4f66a;
+    color: #17200e;
+    flex: none;
+    transition: transform .25s;
+}
+
+#work .project-card:hover svg {
+    transform: rotate(-7deg) scale(1.06);
+}
+
+#work .project-copy {
+    flex: 1;
+}
+
+#work .project-card h3 {
+    font-size: clamp(28px, 3.6vw, 48px);
+    line-height: 1.1;
+    margin: 0 0 14px;
+    overflow-wrap: anywhere;
+}
+
+#work .project-card p {
+    font-size: clamp(14px, 1.3vw, 17px);
+    line-height: 1.65;
+    margin: 0;
+}
+
+#work .project-card .project-award {
+    margin-top: 16px;
+    padding-left: 12px;
+    border-left: 2px solid #91bd40;
+    font-size: 13px;
+}
+
+#work .project-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+#work .project-tags span {
+    font-size: 12px;
+    padding: 6px 10px;
+    border: 1px solid #7776;
+    border-radius: 30px;
+    line-height: 1.4;
+}
+
+@media (max-width: 700px) {
+    #work .project-grid {
+        grid-template-columns: 1fr;
+    }
+
+    #work .project-card {
+        gap: 18px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #work .project-card,
+    #work .project-top svg {
+        transition: none;
+    }
+
+    #work .project-card:hover svg {
+        transform: none;
+    }
+}
