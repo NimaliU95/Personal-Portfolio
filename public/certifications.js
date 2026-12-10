@@ -1,19 +1,20 @@
 window.PORTFOLIO_CERTIFICATIONS = [
   {
     "title": "Foundational C# with Microsoft",
-    "date": "Dec 2026",
+    "date": "Dec 9, 2026",
     "issuer": "freeCodeCamp",
     "credentialId": "fcc-9ea2132c-a039-4ce6-8bb4-1c24cdee47cf-fcswm",
-    "url": "https://www.linkedin.com/in/nimaliu/details/certifications/",
-    "linkLabel": "View on LinkedIn ↗"
+    "url": "https://freecodecamp.org/certification/fcc-9ea2132c-a039-4ce6-8bb4-1c24cdee47cf/foundational-c-sharp-with-microsoft",
+    "image": "certificates/microsoft-csharp.webp"
   },
   {
     "title": "AI Agents Fundamentals",
-    "date": "Dec 2026",
+    "date": "Dec 5, 2026",
     "issuer": "Hugging Face",
     "credentialId": "udeshikanimali",
     "url": "https://www.linkedin.com/in/nimaliu/details/certifications/",
-    "linkLabel": "View on LinkedIn ↗"
+    "linkLabel": "View on LinkedIn ↗",
+    "image": "certificates/huggingface-agents.webp"
   },
   {
     "title": "AI Fluency: Framework & Foundations",
