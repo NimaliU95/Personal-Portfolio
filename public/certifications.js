@@ -1,5 +1,21 @@
 window.PORTFOLIO_CERTIFICATIONS = [
   {
+    "title": "Foundational C# with Microsoft",
+    "date": "Dec 2026",
+    "issuer": "freeCodeCamp",
+    "credentialId": "fcc-9ea2132c-a039-4ce6-8bb4-1c24cdee47cf-fcswm",
+    "url": "https://www.linkedin.com/in/nimaliu/details/certifications/",
+    "linkLabel": "View on LinkedIn ↗"
+  },
+  {
+    "title": "AI Agents Fundamentals",
+    "date": "Dec 2026",
+    "issuer": "Hugging Face",
+    "credentialId": "udeshikanimali",
+    "url": "https://www.linkedin.com/in/nimaliu/details/certifications/",
+    "linkLabel": "View on LinkedIn ↗"
+  },
+  {
     "title": "AI Fluency: Framework & Foundations",
     "date": "Nov 2026",
     "issuer": "Anthropic",
