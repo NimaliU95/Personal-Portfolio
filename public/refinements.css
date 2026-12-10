@@ -1,0 +1,13 @@
+.hero .hero-role{font-weight:700;font-size:clamp(17px,2vw,24px);line-height:1.35;margin:18px 0 8px}
+.hero-stack{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
+.hero-stack span{font-size:12px;border:1px solid #7777;padding:5px 10px;border-radius:20px}
+#work .case-points{padding-left:1.2em;margin:14px 0;line-height:1.65;font-size:14px}
+.portfolio-footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px;text-align:left}
+.footer-brand{display:flex;align-items:center;gap:12px}
+.footer-brand small{display:block;margin-top:5px}
+.portfolio-footer nav{display:flex;flex-wrap:wrap;gap:15px}
+.portfolio-footer a{color:inherit;text-decoration:none;font-size:13px}
+.portfolio-footer a:hover{text-decoration:underline}
+.portfolio-footer>small{flex-basis:100%;border-top:1px solid #7775;padding-top:16px}
+@media(max-width:700px){.portfolio-footer{align-items:flex-start;flex-direction:column}.portfolio-footer>small{width:100%}}
+#work .project-link{align-self:flex-start;color:inherit;font-weight:700;text-decoration:none;border:1px solid #7776;border-radius:10px;padding:10px 14px;font-size:13px} #work .project-link:hover{border-color:#91bd40}

@@ -1,5 +1,7 @@
 # Inside the App
-Open public/experience.html directly or serve public with python3 -m http.server 8000. The Next.js shell is optional: npm install, npm run dev, npm run check, npm run build. Vercel can import the root as Next.js. The current interactive experience is vanilla JS/CSS 3D, not React Three Fiber. The Next wrapper uses an iframe; SEO content is in the static experience and basic metadata in layout. No verified Next.js build. Review the original résumé before public deployment (contains phone/address). Replace conceptual workflow blocks with authorized screenshots. Research: https://bruno-simon.com/ and https://nextjs.org/docs/app/guides/static-exports. No real software architecture claims. No production hosting performed.
+
+A personal portfolio for Nimali Udeshika. Run `npm ci`, `npm run dev`, `npm run check`, and `npm run build`. Next.js serves the single canonical HTML experience directly at the root; there is no iframe. Vercel can import the repository as Next.js. The legacy /index.html redirects to /. Project cards are text-based and include ContextPulse with a GitHub link. The NU favicon and social preview are local files.
+
 
 ## Publications
 Edit `public/publications.js` to supply the two article URLs, titles and optional metadata. No Medium requests occur until a visitor clicks a configured link. The portrait is local.
