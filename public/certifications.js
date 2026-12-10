@@ -3,7 +3,6 @@ window.PORTFOLIO_CERTIFICATIONS = [
     "title": "Foundational C# with Microsoft",
     "date": "Dec 9, 2026",
     "issuer": "freeCodeCamp",
-    "credentialId": "fcc-9ea2132c-a039-4ce6-8bb4-1c24cdee47cf-fcswm",
     "url": "https://www.freecodecamp.org/certification/fcc-9ea2132c-a039-4ce6-8bb4-1c24cdee47cf/foundational-c-sharp-with-microsoft",
     "image": "certificates/microsoft-csharp.webp"
   },
@@ -11,7 +10,6 @@ window.PORTFOLIO_CERTIFICATIONS = [
     "title": "AI Agents Fundamentals",
     "date": "Dec 5, 2026",
     "issuer": "Hugging Face",
-    "credentialId": "udeshikanimali",
     "url": "https://huggingface.co/datasets/agents-course/certificates/resolve/main/certificates/udeshikanimali/2026-12-05.png",
     "image": "certificates/huggingface-agents.webp"
   },
