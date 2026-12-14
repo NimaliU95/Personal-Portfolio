@@ -1,1 +1,40 @@
-{"name":"inside-the-app","private":true,"scripts":{"dev":"next dev","build":"next build","start":"next start","check":"tsc --noEmit"},"dependencies":{"next":"^15.5.0","react":"^19.0.0","react-dom":"^19.0.0"},"devDependencies":{"typescript":"^5.8.0","@types/react":"^19.0.0","@types/node":"^22.0.0"}}
+{
+  "name": "inside-the-app",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "check": "npm run typecheck",
+    "typecheck": "next typegen && tsc --noEmit",
+    "lint": "eslint . --max-warnings 0 && node tools/lint-inline.mjs",
+    "test": "node --test tools/*.test.mjs",
+    "test:e2e": "playwright test",
+    "smoke": "node tools/smoke.mjs"
+  },
+  "dependencies": {
+    "next": "^15.5.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@next/eslint-plugin-next": "15.5.29",
+    "@playwright/test": "1.66.0",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "eslint": "10.17.0",
+    "globals": "17.15.0",
+    "parse5": "8.1.1",
+    "typescript": "^5.8.0",
+    "typescript-eslint": "8.75.0"
+  },
+  "engines": {
+    "node": "24.x"
+  },
+  "overrides": {
+    "next": {
+      "postcss": "8.5.35"
+    }
+  }
+}
