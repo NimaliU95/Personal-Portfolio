@@ -92,7 +92,7 @@ test('lime-green accent stays readable on dark and light surfaces', async ({ pag
   await expect(careerHighlight).toHaveCSS('color', deepGreen);
   await expect(paper).toHaveCSS('--highlight-text', '#365500');
   await expect(projectIcon).toHaveCSS('background-color', fill);
-  await expect(deviceHighlight).toHaveCSS('color', lime);
+  await expect(deviceHighlight).toHaveCSS('color', deepGreen);
   await expect(primary).toHaveCSS('background-color', fill);
 
   // WCAG contrast ratio for normal text on the two solid page backgrounds.
@@ -177,4 +177,41 @@ test('motion control is removed; decorative motion is finite and reduced motion 
   await expect(page.locator('.constellation')).toBeHidden();
   await expect(stage.locator('#handset')).toBeVisible();
   expect(failures).toEqual([]);
+});
+
+
+test('full-size phone is freestanding and fits desktop and narrow mobile screens', async ({ page }) => {
+  await page.goto('/');
+  const stage = page.locator('.device-stage');
+  const phone = page.locator('#handset');
+  await expect(stage).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(stage).toHaveCSS('background-image', 'none');
+  await expect(stage).toHaveCSS('border-top-width', '0px');
+  await expect(stage.locator('.device-halo, .innovation-orbits')).toHaveCount(0);
+  await expect(phone).toBeVisible();
+  const size = await phone.boundingBox();
+  expect(size.width).toBeGreaterThan(238);
+  expect(size.height / size.width).toBeCloseTo(19.5 / 9, 1);
+  await expect(phone.locator('.device-screen')).toBeVisible();
+  await expect(page.locator('#unlock')).toBeVisible();
+  await expect(stage.locator('.mindset')).toBeVisible();
+
+  await page.setViewportSize({ width: 1003, height: 840 });
+  await page.evaluate(() => globalThis.scrollTo(0, 0));
+  const medium = await phone.boundingBox();
+  expect(medium.width).toBeGreaterThan(238);
+  expect(medium.y).toBeGreaterThanOrEqual(0);
+  expect(medium.y + medium.height).toBeLessThanOrEqual(840);
+
+  await page.setViewportSize({ width: 320, height: 568 });
+  await phone.scrollIntoViewIfNeeded();
+  const narrow = await phone.boundingBox();
+  expect(narrow.width).toBeGreaterThan(238);
+  expect(narrow.x).toBeGreaterThanOrEqual(0);
+  expect(narrow.x + narrow.width).toBeLessThanOrEqual(320);
+  expect(narrow.height / narrow.width).toBeCloseTo(19.5 / 9, 1);
+  await page.locator('#unlock').click();
+  await expect(page.locator('#phoneHome')).toBeVisible();
+  await page.locator('#relock').click();
+  await expect(page.locator('#wallpaper')).toBeVisible();
 });
