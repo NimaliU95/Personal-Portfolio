@@ -138,3 +138,43 @@ test('native text selection is lime green with readable dark text in both themes
     await heading.evaluate(element => element.ownerDocument.getSelection().removeAllRanges());
   }
 });
+
+test('motion control is removed; decorative motion is finite and reduced motion is respected', async ({ page }, testInfo) => {
+  const failures = [];
+  page.on('pageerror', error => failures.push(error.message));
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  const stage = page.locator('.innovation-stage');
+  await expect(page.getByRole('button', { name: /^(pause|play) motion$/i })).toHaveCount(0);
+  await expect(stage).toHaveClass(/motion-on/);
+  await expect(stage.locator('.innovation-sweep')).toHaveCSS('animation-iteration-count', '1');
+  await expect(stage.locator('.innovation-sweep')).toHaveCSS('animation-duration', '4s');
+  await expect(stage.locator('.mindset-word').last()).toHaveCSS('animation-iteration-count', '1');
+  await expect.poll(() => stage.evaluate(element =>
+    element.getAnimations({ subtree: true }).every(animation =>
+      animation.effect.getComputedTiming().endTime <= 5000
+    )
+  )).toBe(true);
+
+  if (testInfo.project.name === 'desktop') {
+    const canvas = page.locator('.constellation');
+    await expect(canvas).toBeVisible();
+    // After the pointer stops, the canvas must settle instead of twinkling indefinitely.
+    const heading = page.locator('.hero h1');
+    const initial = await canvas.evaluate(element => element.toDataURL());
+    await heading.hover();
+    await expect.poll(() => canvas.evaluate(element => element.toDataURL())).not.toBe(initial);
+    await expect.poll(async () => {
+      const first = await canvas.evaluate(element => element.toDataURL());
+      await new Promise(resolve => setTimeout(resolve, 180));
+      return first === await canvas.evaluate(element => element.toDataURL());
+    }).toBe(true);
+  }
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(stage).not.toHaveClass(/motion-on/);
+  await expect(stage.locator('.innovation-sweep')).toHaveCSS('animation-name', 'none');
+  await expect(page.locator('.constellation')).toBeHidden();
+  await expect(stage.locator('#handset')).toBeVisible();
+  expect(failures).toEqual([]);
+});
