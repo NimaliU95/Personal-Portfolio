@@ -14,7 +14,7 @@
 
   const updateClock = () => {
     const now = new Date();
-    date.textContent = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+    date.textContent = now.toLocaleDateString('en-US', { weekday: android ? 'short' : 'long', month: android ? 'short' : 'long', day: 'numeric' });
     date.dateTime = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(value => String(value).padStart(2, '0')).join('-');
     const formattedTime = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
     time.textContent = formattedTime;
@@ -30,9 +30,10 @@
     const previous = gesture;
     gesture = null;
     unlock.classList.remove('dragging');
-    unlock.style.removeProperty('--unlock-x');
-    unlock.style.removeProperty('--unlock-y');
-    unlock.style.removeProperty('--label-opacity');
+    wallpaper.classList.remove('dragging');
+    wallpaper.style.removeProperty('--lock-shift');
+    wallpaper.style.removeProperty('--art-opacity');
+    wallpaper.style.removeProperty('--hint-opacity');
     if (previous && unlock.hasPointerCapture(previous.id)) unlock.releasePointerCapture(previous.id);
   };
 
@@ -62,19 +63,18 @@
   unlock.addEventListener('pointerdown', event => {
     if (!event.isPrimary || event.button !== 0 || wallpaper.hidden || gesture) return;
     suppressClick = false;
-    const travel = android
-      ? Math.max(80, Math.min(120, wallpaper.clientHeight * .2))
-      : Math.max(48, unlock.clientWidth - unlock.querySelector('.unlock-icon').offsetWidth - 12);
-    gesture = { id: event.pointerId, startX: event.clientX, startY: event.clientY, travel, android };
+    const travel = Math.max(84, Math.min(144, wallpaper.clientHeight * .22));
+    gesture = { id: event.pointerId, startX: event.clientX, startY: event.clientY, travel };
     unlock.setPointerCapture(event.pointerId);
     unlock.classList.add('dragging');
+    wallpaper.classList.add('dragging');
   });
 
   const measure = event => {
     const dx = event.clientX - gesture.startX;
     const dy = event.clientY - gesture.startY;
-    const primary = gesture.android ? -dy : dx;
-    const cross = Math.abs(gesture.android ? dx : dy);
+    const primary = -dy;
+    const cross = Math.abs(dx);
     const movement = Math.hypot(dx, dy);
     const distance = Math.min(gesture.travel, Math.max(0, primary));
     const progress = distance / gesture.travel;
@@ -84,9 +84,12 @@
 
   unlock.addEventListener('pointermove', event => {
     if (gesture?.id !== event.pointerId) return;
-    const { distance, progress } = measure(event);
-    unlock.style.setProperty(gesture.android ? '--unlock-y' : '--unlock-x', (gesture.android ? -distance : distance) + 'px');
-    unlock.style.setProperty('--label-opacity', String(Math.max(.15, 1 - progress)));
+    const { primary, cross, distance, progress } = measure(event);
+    // Only upward-dominant movement visually shifts the lock screen.
+    const isUpward = primary > cross;
+    wallpaper.style.setProperty('--lock-shift', (isUpward ? -distance : 0) + 'px');
+    wallpaper.style.setProperty('--art-opacity', String(isUpward ? 1 - progress * .3 : 1));
+    wallpaper.style.setProperty('--hint-opacity', String(isUpward ? Math.max(.15, 1 - progress) : 1));
   });
 
   unlock.addEventListener('pointerup', event => {
@@ -116,8 +119,7 @@
     handset.setAttribute('aria-label', (android ? 'Android' : 'iOS') + '-inspired portfolio phone');
     os.textContent = android ? 'Switch to iOS' : 'Switch to Android';
     os.setAttribute('aria-pressed', String(android));
-    label.textContent = android ? 'Swipe up to unlock' : 'Slide to unlock';
-    unlock.setAttribute('aria-label', (android ? 'Swipe up' : 'Slide right') + ' or tap to unlock portfolio');
+    label.textContent = android ? 'Swipe up to unlock' : 'Swipe up to open';
     suppressClick = false;
     // Changing devices always opens the chosen lock screen, with focus on the switch.
     setLocked(true, false);

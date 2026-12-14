@@ -74,7 +74,7 @@ test('lime-green accent stays readable on dark and light surfaces', async ({ pag
   await expect(theme).toHaveAttribute('aria-pressed', 'false');
   await expect(page.locator('html')).toHaveCSS('background-color', 'rgb(0, 0, 0)');
   await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(0, 0, 0)');
-  await expect(page.locator('.unlock-icon')).toHaveCSS('background-color', lime);
+  await expect(page.locator('#handset')).toHaveCSS('--accent-detail', '#c7fb75');
   await expect(heroHighlight).toHaveCSS('color', lime);
   await expect(careerHighlight).toHaveCSS('color', lime);
   await expect(paper).toHaveCSS('--highlight-text', '#365500');
@@ -90,7 +90,7 @@ test('lime-green accent stays readable on dark and light surfaces', async ({ pag
   await expect(careerHighlight).toHaveCSS('color', deepGreen);
   await expect(paper).toHaveCSS('--highlight-text', '#365500');
   await expect(projectIcon).toHaveCSS('background-color', fill);
-  await expect(page.locator('.unlock-icon')).toHaveCSS('background-color', lime);
+  await expect(page.locator('#handset')).toHaveCSS('--accent-detail', '#c7fb75');
   await expect(primary).toHaveCSS('background-color', fill);
 
   // WCAG contrast ratio for normal text on the two solid page backgrounds.
@@ -221,65 +221,77 @@ test('full-size phone is freestanding and fits desktop and narrow mobile screens
   await expect(page.locator('#wallpaper')).toBeVisible();
 });
 
-test('platform lock screens display valid local time and distinct handset layouts', async ({ page }) => {
+test('platform lock screens show the live clock, distinct typography and discreet gesture areas', async ({ page }) => {
   await page.goto('/');
   const phone = page.locator('#handset');
   const unlock = page.locator('#unlock');
   const date = page.locator('#lockDate');
   const time = page.locator('#lockTime');
   await expect(phone).toHaveAttribute('aria-label', 'iOS-inspired portfolio phone');
-  await expect(unlock).toHaveAccessibleName('Slide right or tap to unlock portfolio');
-  await expect(unlock).toHaveText(/Slide to unlock/);
+  await expect(unlock).toHaveAccessibleName('Swipe up or tap to unlock portfolio');
+  await expect(unlock).toHaveText(/Swipe up to open/);
   await expect(date).toHaveAttribute('datetime', /^\d{4}-\d{2}-\d{2}$/);
   await expect(time).toHaveAttribute('datetime', /^(?:[01]\d|2[0-3]):[0-5]\d$/);
   await expect(time).not.toBeEmpty();
   await expect(phone.locator('.camera')).toHaveCSS('width', '65px');
   await expect(phone.locator('.lock-clock')).toHaveCSS('align-items', 'center');
+  expect((await date.boundingBox()).y).toBeLessThan((await time.boundingBox()).y);
+  await expect(unlock).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(unlock).toHaveCSS('border-top-width', '0px');
+  await expect(unlock).toHaveCSS('box-shadow', 'none');
+  const iosWeight = await time.evaluate(element => element.ownerDocument.defaultView.getComputedStyle(element).fontWeight);
 
   await page.locator('#os').click();
   await expect(phone).toHaveAttribute('aria-label', 'Android-inspired portfolio phone');
   await expect(unlock).toHaveAccessibleName('Swipe up or tap to unlock portfolio');
   await expect(unlock.locator('.unlock-copy')).toHaveText('Swipe up to unlock');
   await expect(phone.locator('.camera')).toHaveCSS('width', '12px');
-  // Compare the rendered left edges rather than browser-specific CSS serialization.
-  const androidDate = await date.boundingBox();
-  const androidTime = await time.boundingBox();
-  expect(Math.abs(androidDate.x - androidTime.x)).toBeLessThan(2);
+  expect((await time.boundingBox()).y).toBeLessThan((await date.boundingBox()).y);
+  expect(await time.evaluate(element => element.ownerDocument.defaultView.getComputedStyle(element).fontWeight)).not.toBe(iosWeight);
+  await expect(unlock).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(unlock).toHaveCSS('border-top-width', '0px');
   await expect(phone.locator('.unlock-arrow-up')).toBeVisible();
-  await expect(phone.locator('.unlock-arrow-right')).toBeHidden();
   await expect(unlock).toHaveCSS('touch-action', 'none');
   await expect(page.locator('#wallpaper')).toHaveCSS('touch-action', 'auto');
+  await expect(phone.locator('.lock-shortcut')).toHaveCount(2);
 });
 
-test('directional gestures unlock both device styles; short and wrong-direction movements do not', async ({ page }, testInfo) => {
+test('both devices accept an upward swipe; shorter, canceled and wrong-direction gestures stay locked', async ({ page }, testInfo) => {
   await page.goto('/');
-  const thumb = page.locator('.unlock-icon');
+  const cue = page.locator('.unlock-cue');
   const unlock = page.locator('#unlock');
   const wallpaper = page.locator('#wallpaper');
   const home = page.locator('#phoneHome');
   const mobile = testInfo.project.name === 'mobile';
   const cdp = mobile ? await page.context().newCDPSession(page) : null;
 
-  const gesture = async (dx, dy, cancel = false) => {
+  const gesture = async (dx, dy, cancel = false, checkFeedback = false) => {
     await unlock.scrollIntoViewIfNeeded();
-    const box = await thumb.boundingBox();
+    const box = await cue.boundingBox();
     const x = box.x + box.width / 2;
     const y = box.y + box.height / 2;
+    const feedback = async () => {
+      if (checkFeedback) {
+        await expect.poll(() => wallpaper.evaluate(element =>
+          Number.parseFloat(element.style.getPropertyValue('--lock-shift')))).toBeLessThan(-10);
+        await expect(wallpaper).toHaveClass(/dragging/);
+        // Under reduced motion the gesture is recognized without moving the screen.
+        await expect(wallpaper.locator('.lock-art')).toHaveCSS('transform', 'none');
+      }
+    };
     if (cdp) {
       const point = (px, py) => [{ x: px, y: py, id: 1, radiusX: 4, radiusY: 4 }];
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: point(x, y) });
       for (const step of [.25, .5, .75, 1]) {
         await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: point(x + dx * step, y + dy * step) });
       }
-      if (cancel) {
-        await cdp.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });
-        return;
-      }
-      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await feedback();
+      await cdp.send('Input.dispatchTouchEvent', { type: cancel ? 'touchCancel' : 'touchEnd', touchPoints: [] });
     } else {
       await page.mouse.move(x, y);
       await page.mouse.down();
       await page.mouse.move(x + dx, y + dy, { steps: 8 });
+      await feedback();
       await page.mouse.up();
     }
   };
@@ -288,46 +300,56 @@ test('directional gestures unlock both device styles; short and wrong-direction 
     await expect(home).toBeHidden();
     await expect(unlock).toHaveAttribute('aria-expanded', 'false');
     await expect(unlock).not.toHaveClass(/dragging/);
-    await expect(thumb).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 0)');
+    await expect(wallpaper).not.toHaveClass(/dragging/);
+    expect(await wallpaper.evaluate(element => element.style.getPropertyValue('--lock-shift'))).toBe('');
   };
 
-  const width = (await unlock.boundingBox()).width;
-  await gesture(width * .22, 0);
-  await stillLocked();
-  await gesture(-26, 0);
-  await stillLocked();
-  await gesture(0, -80);
-  await stillLocked();
-  if (mobile) {
-    await gesture(width * .82, 0, true);
+  for (const platform of ['iOS', 'Android']) {
+    if (platform === 'Android') await page.locator('#os').click();
+    await gesture(0, -25);
+    await stillLocked();
+    await gesture(0, 20);
+    await stillLocked();
+    await gesture(55, 0);
+    await stillLocked();
+    await gesture(-65, -28);
+    await stillLocked();
+    if (mobile) {
+      await gesture(0, -150, true, true);
+      await stillLocked();
+    }
+    await gesture(0, -150, false, true);
+    await expect(home).toBeVisible();
+    await expect(wallpaper).toBeHidden();
+    await expect(unlock).toHaveAttribute('aria-expanded', 'true');
+    await page.locator('#relock').click();
     await stillLocked();
   }
-  await gesture(width * .82, 0);
-  await expect(home).toBeVisible();
-  await expect(wallpaper).toBeHidden();
-  await expect(unlock).toHaveAttribute('aria-expanded', 'true');
-  await page.locator('#relock').click();
-
-  await page.locator('#os').click();
-  await gesture(0, -22);
-  await stillLocked();
-  await gesture(0, 25);
-  await stillLocked();
-  await gesture(65, 0);
-  await stillLocked();
-  if (mobile) {
-    await gesture(0, -125, true);
-    await stillLocked();
-  }
-  await gesture(0, -125);
-  await expect(home).toBeVisible();
-  await expect(wallpaper).toBeHidden();
-  await expect(unlock).toHaveAttribute('aria-expanded', 'true');
   await page.locator('#os').click();
   await stillLocked();
   await expect(page.locator('#handset')).toHaveAttribute('aria-label', 'iOS-inspired portfolio phone');
   await cdp?.detach();
+});
 
+test('lock screen shortcuts are functional portfolio links on both devices', async ({ page }) => {
+  await page.goto('/');
+  const shortcuts = page.getByRole('navigation', { name: 'Lock screen portfolio shortcuts' });
+  for (const platform of ['iOS', 'Android']) {
+    if (platform === 'Android') await page.locator('#os').click();
+    const projects = shortcuts.getByRole('link', { name: 'View projects' });
+    const contact = shortcuts.getByRole('link', { name: 'Contact Nimali' });
+    await expect(projects).toHaveAttribute('href', '#work');
+    await expect(contact).toHaveAttribute('href', '#contact');
+    const box = await projects.boundingBox();
+    expect(box.width).toBeGreaterThanOrEqual(44);
+    expect(box.height).toBeGreaterThanOrEqual(44);
+    await projects.click();
+    await expect(page).toHaveURL(/#work$/);
+    await contact.click();
+    await expect(page).toHaveURL(/#contact$/);
+    await expect(page.locator('#wallpaper')).toBeVisible();
+    await expect(page.locator('#phoneHome')).toBeHidden();
+  }
 });
 
 test('keyboard and tap equivalents keep focus and portfolio shortcuts accessible', async ({ page }) => {
@@ -359,4 +381,26 @@ test('keyboard and tap equivalents keep focus and portfolio shortcuts accessible
   await expect(home).toBeVisible();
   await relock.click();
   await expect(wallpaper).toBeVisible();
+});
+
+test('lock screen visibly follows an incomplete swipe when motion is enabled, then returns', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  const phone = page.locator('#handset');
+  const wallpaper = page.locator('#wallpaper');
+  const art = wallpaper.locator('.lock-art');
+  const unlock = page.locator('#unlock');
+  await expect.poll(() => phone.evaluate(element =>
+    element.getAnimations({ subtree: true }).every(animation => animation.playState === 'finished'))).toBe(true);
+  await unlock.scrollIntoViewIfNeeded();
+  const cue = await unlock.locator('.unlock-cue').boundingBox();
+  await page.mouse.move(cue.x + cue.width / 2, cue.y + cue.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(cue.x + cue.width / 2, cue.y + cue.height / 2 - 45, { steps: 6 });
+  await expect(wallpaper).toHaveClass(/dragging/);
+  await expect(art).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, -45)');
+  await page.mouse.up();
+  await expect(wallpaper).toBeVisible();
+  await expect(page.locator('#phoneHome')).toBeHidden();
+  await expect(art).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 0)');
 });
