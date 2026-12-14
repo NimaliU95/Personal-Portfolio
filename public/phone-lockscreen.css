@@ -1,0 +1,188 @@
+/* Two original portfolio lock screens, drawing on familiar mobile conventions. */
+#handset .device-screen {
+  container-type: inline-size;
+  isolation: isolate;
+}
+#handset .camera, #handset .homebar { z-index: 6; }
+#handset #wallpaper {
+  --lock-shift: 0px;
+  --hint-opacity: 1;
+  --art-opacity: 1;
+  background: #101710;
+}
+#handset .lock-art {
+  position: absolute;
+  inset: 0;
+  transform: translateY(var(--lock-shift));
+  opacity: var(--art-opacity);
+  transition: transform .24s ease-out, opacity .24s ease-out;
+  pointer-events: none;
+}
+#handset #wallpaper.dragging .lock-art { transition: none; }
+#handset .lockshade {
+  background: linear-gradient(180deg, #080c0bdd 0%, #080c0b63 16%, #080c0b14 30%,
+    transparent 48%, #080c0b10 70%, #080c0bb5 100%);
+}
+#handset .device-status {
+  position: absolute;
+  top: 13px;
+  inset-inline: 13px;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  pointer-events: none;
+}
+#handset .status-lock {
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 15px;
+  height: 15px;
+  opacity: .92;
+}
+#handset .status-indicators { display: flex; gap: 2px; align-items: center; }
+#handset .lock-clock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  top: 10.5%;
+  gap: 4px;
+  padding-inline: 10px;
+  color: #fff;
+  text-shadow: 0 2px 14px #0009;
+  pointer-events: none;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+}
+#lockDate {
+  font-size: clamp(11px, 4.8cqi, 16px);
+  font-weight: 520;
+  line-height: 1.3;
+  letter-spacing: -.025em;
+}
+#lockTime {
+  display: block;
+  font-size: clamp(53px, 30cqi, 98px);
+  line-height: .98;
+  letter-spacing: -.08em;
+  font-weight: 350;
+  font-variant-numeric: tabular-nums;
+}
+
+/* No CTA card: the lower screen itself is a large, transparent swipe target.
+   The rest of the wallpaper remains scrollable with the surrounding site. */
+#handset .lock-bottom { bottom: 0; left: 0; right: 0; }
+#handset #unlock {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  height: clamp(100px, 46cqi, 140px);
+  padding: 0 12px 17px;
+  border: 0;
+  border-radius: 0 0 28px 28px;
+  background: transparent;
+  box-shadow: none;
+  color: #fff;
+  font: inherit;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  pointer-events: auto;
+  text-align: center;
+}
+#handset #unlock:focus-visible { outline: 2px solid var(--accent-detail); outline-offset: -4px; }
+#handset #unlock:hover .unlock-arrow-up, #handset #unlock.dragging .unlock-arrow-up { color: var(--accent-detail); }
+#handset #unlock.dragging { cursor: grabbing; }
+#handset #unlock span { padding: 0; pointer-events: none; }
+#handset .unlock-cue {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  opacity: var(--hint-opacity);
+  transition: opacity .24s ease-out;
+  text-shadow: 0 1px 5px #000d;
+}
+#handset #unlock.dragging .unlock-cue { transition: none; }
+#handset .unlock-arrow-up { color: #fff; }
+#handset .unlock-copy {
+  color: #fff;
+  font-size: clamp(10px, 4.3cqi, 13px);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: .005em;
+}
+#handset .lock-shortcuts {
+  position: absolute;
+  inset-inline: 15px;
+  bottom: 46px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none;
+}
+#handset .lock-shortcut {
+  pointer-events: auto;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  border-radius: 50%;
+  border: 1px solid #ffffff35;
+  background: #151a18bf;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #f4f6f1;
+  text-decoration: none;
+  touch-action: manipulation;
+}
+#handset .lock-shortcut:hover { color: var(--accent-detail); border-color: var(--accent-detail); }
+#handset .lock-shortcut:focus-visible { outline: 2px solid var(--accent-detail); outline-offset: 3px; }
+#handset #wallpaper.dragging .lock-shortcuts { opacity: var(--hint-opacity); }
+
+/* Graphite, punch-hole display and a compact, rounded Android clock. */
+#handset.android {
+  border-radius: 25px;
+  border-color: #707c76;
+  background: linear-gradient(145deg, #66736d, #222c27 27%, #46544c 65%, #171f1b);
+}
+#handset.android .device-screen { border-radius: 19px; border-width: 3px; }
+#handset.android .camera { top: 11px; width: 12px; height: 12px; box-shadow: 0 0 0 2px #ffffff0d; }
+#handset.android .status-lock { top: 15px; width: 14px; height: 14px; }
+#handset.android .lock-clock {
+  top: 11%;
+  align-items: center;
+  gap: 5px;
+}
+#handset.android #lockTime {
+  order: -1;
+  font-size: clamp(51px, 26.5cqi, 85px);
+  font-weight: 570;
+  letter-spacing: -.04em;
+}
+#handset.android #lockDate { font-weight: 500; letter-spacing: .015em; }
+#handset.android #unlock { height: clamp(130px, 56cqi, 180px); padding-bottom: 19px; border-radius: 0 0 19px 19px; }
+#handset.android .lock-shortcuts { bottom: 49px; }
+#handset.android .lock-shortcut {
+  border-radius: 17px;
+  background: #18271fc7;
+  border-color: #c7fb7542;
+  color: #e2f3d3;
+}
+#handset.android .lock-shortcut:hover { color: var(--accent-detail); border-color: var(--accent-detail); }
+#handset.android .unlock-copy { font-weight: 550; font-size: clamp(10px, 4.3cqi, 13px); }
+#handset.android .phone-home { background: linear-gradient(155deg, #273a28, #101710 60%); }
+#handset.android .phone-menu a { border-radius: 20px; background: #d4edc412; }
+#handset.android .menu-icon { border-radius: 50%; }
+#handset .phone-home { padding-top: 43px; }
+#handset .homebar { opacity: .9; }
+@media (prefers-reduced-motion: reduce) {
+  #handset .lock-art { transform: none; transition: none; }
+  #handset .unlock-cue { transition: none; }
+}
