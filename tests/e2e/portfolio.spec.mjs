@@ -12,6 +12,9 @@ test('built portfolio serves content, assets and the legacy redirect', async ({ 
   await expect(page).toHaveTitle(/Nimali Udeshika/);
   await expect(page.locator('main')).toBeVisible();
   await expect(page.locator('#handset')).toBeVisible();
+  await expect(page.getByText('01 / MOBILE FIRST', { exact: true })).toHaveCount(0);
+  await expect(page.getByText('Designed for people.', { exact: true })).toHaveCount(0);
+  await expect(page.locator('.innovation-float')).toHaveCSS('grid-row-start', '1');
   const redirect = await request.get('/index.html', { maxRedirects: 0 });
   expect(redirect.status()).toBe(308);
   expect(redirect.headers().location).toBe('/');
@@ -62,14 +65,17 @@ test('lime-green accent stays readable on dark and light surfaces', async ({ pag
   const paper = page.locator('#work');
   const projectIcon = page.locator('#work .project-top svg').first();
   const careerHighlight = page.locator('#experience .career-date').first();
-  const deviceHighlight = page.locator('.device-stage small').first();
+  const deviceHighlight = page.locator('.device-note small');
   const primary = page.locator('.hero .hero-primary');
   const theme = page.locator('#theme');
-  const lime = 'rgb(200, 250, 117)';
-  const fill = 'rgb(196, 246, 106)';
+  const lime = 'rgb(199, 251, 117)';
+  const fill = lime;
   const deepGreen = 'rgb(54, 85, 0)';
 
   await expect(theme).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('html')).toHaveCSS('background-color', 'rgb(0, 0, 0)');
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(0, 0, 0)');
+  await expect(page.locator('.unlock-icon')).toHaveCSS('background-color', lime);
   await expect(heroHighlight).toHaveCSS('color', lime);
   await expect(careerHighlight).toHaveCSS('color', lime);
   await expect(paper).toHaveCSS('--highlight-text', '#365500');
@@ -80,6 +86,8 @@ test('lime-green accent stays readable on dark and light surfaces', async ({ pag
 
   await theme.click();
   await expect(theme).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('html')).toHaveCSS('background-color', 'rgb(245, 243, 238)');
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(245, 243, 238)');
   await expect(heroHighlight).toHaveCSS('color', deepGreen);
   await expect(careerHighlight).toHaveCSS('color', deepGreen);
   await expect(paper).toHaveCSS('--highlight-text', '#365500');
@@ -96,7 +104,7 @@ test('lime-green accent stays readable on dark and light surfaces', async ({ pag
     const values = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
     return (values[0] + 0.05) / (values[1] + 0.05);
   };
-  expect(contrast(lime, 'rgb(16, 17, 15)')).toBeGreaterThanOrEqual(4.5);
+  expect(contrast(lime, 'rgb(0, 0, 0)')).toBeGreaterThanOrEqual(4.5);
   expect(contrast(deepGreen, 'rgb(245, 243, 238)')).toBeGreaterThanOrEqual(4.5);
   expect(contrast('rgb(23, 32, 14)', fill)).toBeGreaterThanOrEqual(4.5);
   expect(contrast('rgb(23, 32, 14)', lime)).toBeGreaterThanOrEqual(4.5);
@@ -111,7 +119,7 @@ test('native text selection is lime green with readable dark text in both themes
     const { backgroundColor, color } = element.ownerDocument.defaultView.getComputedStyle(element, '::selection');
     return { backgroundColor, color };
   });
-  const expected = { backgroundColor: 'rgb(200, 250, 117)', color: 'rgb(23, 32, 14)' };
+  const expected = { backgroundColor: 'rgb(199, 251, 117)', color: 'rgb(23, 32, 14)' };
   for (const light of [false, true]) {
     if (light) await theme.click();
     await expect(theme).toHaveAttribute('aria-pressed', String(light));
