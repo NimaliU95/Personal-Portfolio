@@ -99,3 +99,32 @@ test('gold accent stays readable on dark and light surfaces', async ({ page }) =
   expect(contrast(amber, 'rgb(245, 243, 238)')).toBeGreaterThanOrEqual(4.5);
   expect(contrast('rgb(33, 23, 10)', gold)).toBeGreaterThanOrEqual(4.5);
 });
+
+test('native text selection is gold with readable dark text in both themes', async ({ page }) => {
+  await page.goto('/');
+  const heading = page.locator('.hero h1');
+  const highlightedWord = heading.locator('.lime');
+  const theme = page.locator('#theme');
+  const selectionStyle = locator => locator.evaluate(element => {
+    const { backgroundColor, color } = element.ownerDocument.defaultView.getComputedStyle(element, '::selection');
+    return { backgroundColor, color };
+  });
+  const expected = { backgroundColor: 'rgb(251, 191, 36)', color: 'rgb(33, 23, 10)' };
+  for (const light of [false, true]) {
+    if (light) await theme.click();
+    await expect(theme).toHaveAttribute('aria-pressed', String(light));
+    expect(await selectionStyle(heading)).toEqual(expected);
+    expect(await selectionStyle(highlightedWord)).toEqual(expected);
+    // Select the actual hero heading as a user would, not a decorative overlay.
+    const selected = await heading.evaluate(element => {
+      const range = element.ownerDocument.createRange();
+      range.selectNodeContents(element);
+      const selection = element.ownerDocument.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      return selection.toString();
+    });
+    expect(selected).toContain('Beautiful');
+    await heading.evaluate(element => element.ownerDocument.getSelection().removeAllRanges());
+  }
+});
