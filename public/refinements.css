@@ -10,4 +10,4 @@
 .portfolio-footer a:hover{text-decoration:underline}
 .portfolio-footer>small{flex-basis:100%;border-top:1px solid #7775;padding-top:16px}
 @media(max-width:700px){.portfolio-footer{align-items:flex-start;flex-direction:column}.portfolio-footer>small{width:100%}}
-#work .project-link{align-self:flex-start;color:inherit;font-weight:700;text-decoration:none;border:1px solid #7776;border-radius:10px;padding:10px 14px;font-size:13px} #work .project-link:hover{border-color:#91bd40}
+#work .project-link{align-self:flex-start;color:inherit;font-weight:700;text-decoration:none;border:1px solid #7776;border-radius:10px;padding:10px 14px;font-size:13px} #work .project-link:hover{border-color:var(--gold-edge)}
