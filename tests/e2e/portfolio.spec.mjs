@@ -56,7 +56,7 @@ test('certificate preview, verification and publication actions remain usable', 
   await expect(page.locator('#publication-list a').first()).toHaveAttribute('href', /^https:\/\/medium\.com\//);
 });
 
-test('gold accent stays readable on dark and light surfaces', async ({ page }) => {
+test('lime-green accent stays readable on dark and light surfaces', async ({ page }) => {
   await page.goto('/');
   const heroHighlight = page.locator('.hero h1 .lime');
   const paper = page.locator('#work');
@@ -65,26 +65,27 @@ test('gold accent stays readable on dark and light surfaces', async ({ page }) =
   const deviceHighlight = page.locator('.device-stage small').first();
   const primary = page.locator('.hero .hero-primary');
   const theme = page.locator('#theme');
-  const gold = 'rgb(251, 191, 36)';
-  const amber = 'rgb(146, 64, 14)';
+  const lime = 'rgb(200, 250, 117)';
+  const fill = 'rgb(196, 246, 106)';
+  const deepGreen = 'rgb(54, 85, 0)';
 
   await expect(theme).toHaveAttribute('aria-pressed', 'false');
-  await expect(heroHighlight).toHaveCSS('color', gold);
-  await expect(careerHighlight).toHaveCSS('color', gold);
-  await expect(paper).toHaveCSS('--highlight-text', '#92400e');
-  await expect(projectIcon).toHaveCSS('background-color', gold);
-  await expect(deviceHighlight).toHaveCSS('color', gold);
-  await expect(primary).toHaveCSS('background-color', gold);
-  await expect(primary).toHaveCSS('color', 'rgb(33, 23, 10)');
+  await expect(heroHighlight).toHaveCSS('color', lime);
+  await expect(careerHighlight).toHaveCSS('color', lime);
+  await expect(paper).toHaveCSS('--highlight-text', '#365500');
+  await expect(projectIcon).toHaveCSS('background-color', fill);
+  await expect(deviceHighlight).toHaveCSS('color', lime);
+  await expect(primary).toHaveCSS('background-color', fill);
+  await expect(primary).toHaveCSS('color', 'rgb(23, 32, 14)');
 
   await theme.click();
   await expect(theme).toHaveAttribute('aria-pressed', 'true');
-  await expect(heroHighlight).toHaveCSS('color', amber);
-  await expect(careerHighlight).toHaveCSS('color', amber);
-  await expect(paper).toHaveCSS('--highlight-text', '#92400e');
-  await expect(projectIcon).toHaveCSS('background-color', gold);
-  await expect(deviceHighlight).toHaveCSS('color', gold);
-  await expect(primary).toHaveCSS('background-color', gold);
+  await expect(heroHighlight).toHaveCSS('color', deepGreen);
+  await expect(careerHighlight).toHaveCSS('color', deepGreen);
+  await expect(paper).toHaveCSS('--highlight-text', '#365500');
+  await expect(projectIcon).toHaveCSS('background-color', fill);
+  await expect(deviceHighlight).toHaveCSS('color', lime);
+  await expect(primary).toHaveCSS('background-color', fill);
 
   // WCAG contrast ratio for normal text on the two solid page backgrounds.
   const contrast = (foreground, background) => {
@@ -95,12 +96,13 @@ test('gold accent stays readable on dark and light surfaces', async ({ page }) =
     const values = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
     return (values[0] + 0.05) / (values[1] + 0.05);
   };
-  expect(contrast(gold, 'rgb(16, 17, 15)')).toBeGreaterThanOrEqual(4.5);
-  expect(contrast(amber, 'rgb(245, 243, 238)')).toBeGreaterThanOrEqual(4.5);
-  expect(contrast('rgb(33, 23, 10)', gold)).toBeGreaterThanOrEqual(4.5);
+  expect(contrast(lime, 'rgb(16, 17, 15)')).toBeGreaterThanOrEqual(4.5);
+  expect(contrast(deepGreen, 'rgb(245, 243, 238)')).toBeGreaterThanOrEqual(4.5);
+  expect(contrast('rgb(23, 32, 14)', fill)).toBeGreaterThanOrEqual(4.5);
+  expect(contrast('rgb(23, 32, 14)', lime)).toBeGreaterThanOrEqual(4.5);
 });
 
-test('native text selection is gold with readable dark text in both themes', async ({ page }) => {
+test('native text selection is lime green with readable dark text in both themes', async ({ page }) => {
   await page.goto('/');
   const heading = page.locator('.hero h1');
   const highlightedWord = heading.locator('.lime');
@@ -109,7 +111,7 @@ test('native text selection is gold with readable dark text in both themes', asy
     const { backgroundColor, color } = element.ownerDocument.defaultView.getComputedStyle(element, '::selection');
     return { backgroundColor, color };
   });
-  const expected = { backgroundColor: 'rgb(251, 191, 36)', color: 'rgb(33, 23, 10)' };
+  const expected = { backgroundColor: 'rgb(200, 250, 117)', color: 'rgb(23, 32, 14)' };
   for (const light of [false, true]) {
     if (light) await theme.click();
     await expect(theme).toHaveAttribute('aria-pressed', String(light));
