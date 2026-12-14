@@ -220,3 +220,143 @@ test('full-size phone is freestanding and fits desktop and narrow mobile screens
   await page.locator('#relock').click();
   await expect(page.locator('#wallpaper')).toBeVisible();
 });
+
+test('platform lock screens display valid local time and distinct handset layouts', async ({ page }) => {
+  await page.goto('/');
+  const phone = page.locator('#handset');
+  const unlock = page.locator('#unlock');
+  const date = page.locator('#lockDate');
+  const time = page.locator('#lockTime');
+  await expect(phone).toHaveAttribute('aria-label', 'iOS-inspired portfolio phone');
+  await expect(unlock).toHaveAccessibleName('Slide right or tap to unlock portfolio');
+  await expect(unlock).toHaveText(/Slide to unlock/);
+  await expect(date).toHaveAttribute('datetime', /^\d{4}-\d{2}-\d{2}$/);
+  await expect(time).toHaveAttribute('datetime', /^(?:[01]\d|2[0-3]):[0-5]\d$/);
+  await expect(time).not.toBeEmpty();
+  await expect(phone.locator('.camera')).toHaveCSS('width', '65px');
+  await expect(phone.locator('.lock-clock')).toHaveCSS('align-items', 'center');
+
+  await page.locator('#os').click();
+  await expect(phone).toHaveAttribute('aria-label', 'Android-inspired portfolio phone');
+  await expect(unlock).toHaveAccessibleName('Swipe up or tap to unlock portfolio');
+  await expect(unlock.locator('.unlock-copy')).toHaveText('Swipe up to unlock');
+  await expect(phone.locator('.camera')).toHaveCSS('width', '12px');
+  // Compare the rendered left edges rather than browser-specific CSS serialization.
+  const androidDate = await date.boundingBox();
+  const androidTime = await time.boundingBox();
+  expect(Math.abs(androidDate.x - androidTime.x)).toBeLessThan(2);
+  await expect(phone.locator('.unlock-arrow-up')).toBeVisible();
+  await expect(phone.locator('.unlock-arrow-right')).toBeHidden();
+  await expect(unlock).toHaveCSS('touch-action', 'none');
+  await expect(page.locator('#wallpaper')).toHaveCSS('touch-action', 'auto');
+});
+
+test('directional gestures unlock both device styles; short and wrong-direction movements do not', async ({ page }, testInfo) => {
+  await page.goto('/');
+  const thumb = page.locator('.unlock-icon');
+  const unlock = page.locator('#unlock');
+  const wallpaper = page.locator('#wallpaper');
+  const home = page.locator('#phoneHome');
+  const mobile = testInfo.project.name === 'mobile';
+  const cdp = mobile ? await page.context().newCDPSession(page) : null;
+
+  const gesture = async (dx, dy, cancel = false) => {
+    await unlock.scrollIntoViewIfNeeded();
+    const box = await thumb.boundingBox();
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height / 2;
+    if (cdp) {
+      const point = (px, py) => [{ x: px, y: py, id: 1, radiusX: 4, radiusY: 4 }];
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: point(x, y) });
+      for (const step of [.25, .5, .75, 1]) {
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: point(x + dx * step, y + dy * step) });
+      }
+      if (cancel) {
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });
+        return;
+      }
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    } else {
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await page.mouse.move(x + dx, y + dy, { steps: 8 });
+      await page.mouse.up();
+    }
+  };
+  const stillLocked = async () => {
+    await expect(wallpaper).toBeVisible();
+    await expect(home).toBeHidden();
+    await expect(unlock).toHaveAttribute('aria-expanded', 'false');
+    await expect(unlock).not.toHaveClass(/dragging/);
+    await expect(thumb).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 0)');
+  };
+
+  const width = (await unlock.boundingBox()).width;
+  await gesture(width * .22, 0);
+  await stillLocked();
+  await gesture(-26, 0);
+  await stillLocked();
+  await gesture(0, -80);
+  await stillLocked();
+  if (mobile) {
+    await gesture(width * .82, 0, true);
+    await stillLocked();
+  }
+  await gesture(width * .82, 0);
+  await expect(home).toBeVisible();
+  await expect(wallpaper).toBeHidden();
+  await expect(unlock).toHaveAttribute('aria-expanded', 'true');
+  await page.locator('#relock').click();
+
+  await page.locator('#os').click();
+  await gesture(0, -22);
+  await stillLocked();
+  await gesture(0, 25);
+  await stillLocked();
+  await gesture(65, 0);
+  await stillLocked();
+  if (mobile) {
+    await gesture(0, -125, true);
+    await stillLocked();
+  }
+  await gesture(0, -125);
+  await expect(home).toBeVisible();
+  await expect(wallpaper).toBeHidden();
+  await expect(unlock).toHaveAttribute('aria-expanded', 'true');
+  await page.locator('#os').click();
+  await stillLocked();
+  await expect(page.locator('#handset')).toHaveAttribute('aria-label', 'iOS-inspired portfolio phone');
+  await cdp?.detach();
+
+});
+
+test('keyboard and tap equivalents keep focus and portfolio shortcuts accessible', async ({ page }) => {
+  await page.goto('/');
+  const unlock = page.locator('#unlock');
+  const relock = page.locator('#relock');
+  const os = page.locator('#os');
+  const home = page.locator('#phoneHome');
+  const wallpaper = page.locator('#wallpaper');
+
+  for (const key of ['Enter', 'Space']) {
+    await unlock.focus();
+    await unlock.press(key);
+    await expect(home).toBeVisible();
+    await expect(relock).toBeFocused();
+    for (const [name, href] of [['Experience', '#experience'], ['Projects', '#work'], ['Education', '#education']]) {
+      const shortcut = home.getByRole('link', { name: new RegExp(name) });
+      await expect(shortcut).toBeVisible();
+      await expect(shortcut).toHaveAttribute('href', href);
+    }
+    await relock.press('Enter');
+    await expect(wallpaper).toBeVisible();
+    await expect(unlock).toBeFocused();
+    await os.focus();
+    await os.press('Enter');
+    await expect(os).toBeFocused();
+  }
+  await unlock.click();
+  await expect(home).toBeVisible();
+  await relock.click();
+  await expect(wallpaper).toBeVisible();
+});

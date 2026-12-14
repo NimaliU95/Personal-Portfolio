@@ -1,0 +1,150 @@
+/* Original portfolio handset designs, inspired by platform conventions. */
+#handset .device-screen {
+  container-type: inline-size;
+  isolation: isolate;
+}
+#handset .camera, #handset .homebar { z-index: 6; }
+#handset .lockshade {
+  background: linear-gradient(180deg, #060907db 0%, #060907a3 16%, #06090733 35%,
+    transparent 53%, #06090730 70%, #060907e6 100%);
+}
+#handset .device-status {
+  position: absolute;
+  top: 13px;
+  inset-inline: 15px;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+#handset .status-indicators { display: flex; gap: 3px; align-items: center; }
+#handset .lock-clock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  top: 8.5%;
+  padding-inline: 12px;
+  gap: 7px;
+  color: #fff;
+  text-shadow: 0 2px 12px #000c;
+  pointer-events: none;
+}
+#lockDate {
+  font-size: clamp(12px, 5cqi, 17px);
+  font-weight: 650;
+  line-height: 1.25;
+}
+#lockTime {
+  display: block;
+  font-size: clamp(46px, 25cqi, 82px);
+  line-height: 1;
+  letter-spacing: -.075em;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+#handset .lock-bottom { bottom: 26px; left: 10px; right: 10px; }
+#handset #unlock {
+  --unlock-x: 0px;
+  --unlock-y: 0px;
+  --label-opacity: 1;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 58px;
+  padding: 6px 38px 6px 52px;
+  border: 1px solid #ffffff72;
+  border-radius: 999px;
+  background: #101710ed;
+  color: #fff;
+  font: inherit;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  pointer-events: auto;
+  text-align: center;
+  box-shadow: 0 5px 18px #0007, inset 0 1px 0 #ffffff19;
+}
+#handset #unlock:focus-visible { outline: 2px solid var(--accent-detail); outline-offset: 3px; }
+#handset #unlock:hover { border-color: var(--accent-detail); }
+#handset #unlock.dragging { cursor: grabbing; border-color: var(--accent-detail); }
+#handset #unlock span { padding: 0; pointer-events: none; }
+#handset .unlock-icon {
+  position: absolute;
+  inset-inline-start: 6px;
+  top: 6px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background-color: var(--accent-detail);
+  color: var(--accent-on);
+  z-index: 1;
+  transform: translate(var(--unlock-x), var(--unlock-y));
+  transition: transform .18s ease-out;
+  box-shadow: 0 2px 8px #0004;
+}
+#handset #unlock.dragging .unlock-icon { transition: none; }
+#handset .unlock-copy {
+  color: #fff;
+  font-size: clamp(11px, 5cqi, 15px);
+  font-weight: 650;
+  line-height: 1.2;
+  opacity: var(--label-opacity);
+}
+#handset .unlock-end {
+  position: absolute;
+  inset-inline-end: 12px;
+  color: var(--accent-detail);
+  font-size: 24px;
+  line-height: 1;
+  opacity: var(--label-opacity);
+}
+#handset .unlock-arrow-up { display: none; }
+
+/* Android-inspired graphite frame, punch-hole silhouette, and vertical gesture. */
+#handset.android {
+  border-radius: 31px;
+  border-color: #6f7975;
+  background: linear-gradient(145deg, #69746f, #232b28 24%, #3d4943 60%, #151b18);
+}
+#handset.android .device-screen { border-radius: 25px; border-width: 3px; }
+#handset.android .camera { top: 12px; width: 12px; height: 12px; box-shadow: 0 0 0 2px #ffffff0d; }
+#handset.android .lock-clock {
+  top: 10%;
+  align-items: flex-start;
+  text-align: start;
+  gap: 7px;
+  padding-inline: clamp(14px, 8cqi, 24px);
+}
+#handset.android #lockTime { order: -1; font-size: clamp(46px, 24cqi, 78px); font-weight: 750; letter-spacing: -.06em; }
+#handset.android #lockDate { font-weight: 550; }
+#handset.android .lock-bottom { bottom: 24px; display: flex; justify-content: center; }
+#handset.android #unlock {
+  flex-direction: column;
+  gap: 6px;
+  max-width: 190px;
+  min-height: 76px;
+  padding: 6px 12px 7px;
+  background: #101710ed;
+  border-radius: 23px;
+}
+#handset.android .unlock-icon {
+  position: relative;
+  inset: auto;
+  flex: none;
+}
+#handset.android .unlock-arrow-right, #handset.android .unlock-end { display: none; }
+#handset.android .unlock-arrow-up { display: block; }
+#handset.android .phone-home { background: linear-gradient(155deg, #273a28, #101710 60%); }
+#handset.android .phone-menu a { border-radius: 20px; background: #d4edc412; }
+#handset.android .menu-icon { border-radius: 50%; }
+#handset .phone-home { padding-top: 43px; }
+#handset .homebar { opacity: .9; }
+@media (prefers-reduced-motion: reduce) {
+  #handset .unlock-icon { transition: none; }
+}
