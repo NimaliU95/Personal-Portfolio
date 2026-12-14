@@ -16,7 +16,7 @@ Copy certificate images into public/certificates/ and edit public/certifications
 Six editorial labels reveal once, then remain static. Replay is optional and disabled for reduced-motion preferences. No external dependencies.
 
 ## Living Innovation
-The hero retains the local graduation portrait and adds floating motion, orbit accents, light sweep, cursor tilt and eight animated mindset keywords. Pause motion using the hero control; reduced-motion preferences disable the effects.
+The hero retains the local graduation portrait and adds floating motion, orbit accents, light sweep, cursor tilt and eight animated mindset keywords. Decorative entrance motion settles automatically, the constellation reacts to the pointer rather than looping continuously, and reduced-motion preferences disable the effects.
 
 ## Publications update
 Both supplied Medium links are now configured in public/publications.js. No external embeds or API requests are required.
