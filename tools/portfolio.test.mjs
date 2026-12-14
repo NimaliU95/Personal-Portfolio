@@ -79,3 +79,32 @@ test('publication data has unique HTTPS Medium links and useful descriptions', (
     assert.equal(new URL(record.url).hostname, 'medium.com');
   }
 });
+
+test('career timeline accurately distinguishes the FanBudget transfer from Efito promotions', () => {
+  const hasClass = (node, className) => (attr(node, 'class') ?? '').split(/\s+/).includes(className);
+  const roles = nodes.filter(node => node.tagName === 'article' && hasClass(node, 'career-role'));
+  assert.equal(roles.length, 4, 'Each CV employment period must have its own role');
+  const content = node => (node.nodeName === '#text' ? node.value : (node.childNodes ?? []).map(content).join(' ')).trim();
+  const expected = [
+    ['FanBudget (Pvt) Ltd.', 'Software Engineer', 'May 2026 — Present · Remote'],
+    ['Efito Solutions (Pvt) Ltd.', 'Software Engineer', 'Feb 2026 — Apr 2026 · Remote'],
+    ['Efito Solutions (Pvt) Ltd.', 'Associate Software Engineer', 'Feb 2024 — Feb 2026 · Remote'],
+    ['Efito Solutions (Pvt) Ltd.', 'Trainee Software Engineer', 'Feb 2023 — Feb 2024 · Remote'],
+  ];
+  for (const [index, role] of roles.entries()) {
+    for (const value of expected[index]) assert.ok(content(role).includes(value), value);
+    assert.equal(hasClass(role, 'current-role'), index === 0);
+  }
+  const about = nodes.find(node => attr(node, 'id') === 'about');
+  assert.ok(content(about).includes('transferring to FanBudget (Pvt) Ltd. in May 2026'));
+  const skills = nodes.find(node => attr(node, 'id') === 'skills');
+  for (const value of ['JavaScript', 'C# (Foundational)', 'HTML', 'CSS', 'Visual Studio Code', 'Android Studio']) {
+    assert.ok(content(skills).includes(value), value);
+  }
+  const work = nodes.find(node => attr(node, 'id') === 'work');
+  assert.ok(content(work).includes('GitHub REST API'));
+  const links = nodes.filter(node => node.tagName === 'a').map(node => attr(node, 'href'));
+  for (const link of ['https://contextpulse-dev.vercel.app/', 'https://github.com/udeshikanimali/vetconnect-app', 'https://github.com/udeshikanimali/HealthSpace']) {
+    assert.ok(links.includes(link), link);
+  }
+});
