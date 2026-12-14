@@ -21,3 +21,8 @@ build/
 
 # TypeScript
 *.tsbuildinfo
+
+# Automated checks
+playwright-report/
+test-results/
+coverage/

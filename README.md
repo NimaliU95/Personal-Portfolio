@@ -26,3 +26,7 @@ Hero actions now use matching responsive button styling, inline icons and keyboa
 Phone interaction: stabilized hover target and decorative layers; explicit hidden states. Tested using Chromium with inlined local scripts/styles (direct file navigation blocked).
 
 Work experience expanded with CV-based contributions, technologies and product recognition. Other sections unchanged.
+
+## Continuous integration and delivery
+
+Use the Node version in `.nvmrc` and `npm ci`. Run the lint, type, test, build, HTTP and browser checks documented in [CI/CD guide](docs/ci-cd.md). Vercel remains the deployment provider; follow the [deployment runbook](docs/deployment-runbook.md) for authorized releases and recovery.
