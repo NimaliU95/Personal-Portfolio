@@ -21,8 +21,8 @@
 }
 
 #work .project-card:hover {
-    border-color: #91bd40;
-    box-shadow: 0 10px 32px #53623b20;
+    border-color: var(--gold-edge);
+    box-shadow: 0 10px 32px color-mix(in srgb,var(--gold-ink) 13%,transparent);
 }
 
 #work .project-top {
@@ -41,8 +41,8 @@
     padding: 12px;
     box-sizing: border-box;
     border-radius: 14px;
-    background: #c4f66a;
-    color: #17200e;
+    background: var(--gold);
+    color: var(--gold-on);
     flex: none;
     transition: transform .25s;
 }
@@ -71,7 +71,7 @@
 #work .project-card .project-award {
     margin-top: 16px;
     padding-left: 12px;
-    border-left: 2px solid #91bd40;
+    border-left: 2px solid var(--gold-edge);
     font-size: 13px;
 }
 

@@ -55,3 +55,47 @@ test('certificate preview, verification and publication actions remain usable', 
   await expect(first.locator('a')).toHaveAttribute('rel', /noopener/);
   await expect(page.locator('#publication-list a').first()).toHaveAttribute('href', /^https:\/\/medium\.com\//);
 });
+
+test('gold accent stays readable on dark and light surfaces', async ({ page }) => {
+  await page.goto('/');
+  const heroHighlight = page.locator('.hero h1 .lime');
+  const paper = page.locator('#work');
+  const projectIcon = page.locator('#work .project-top svg').first();
+  const careerHighlight = page.locator('#experience .career-date').first();
+  const deviceHighlight = page.locator('.device-stage small').first();
+  const primary = page.locator('.hero .hero-primary');
+  const theme = page.locator('#theme');
+  const gold = 'rgb(251, 191, 36)';
+  const amber = 'rgb(146, 64, 14)';
+
+  await expect(theme).toHaveAttribute('aria-pressed', 'false');
+  await expect(heroHighlight).toHaveCSS('color', gold);
+  await expect(careerHighlight).toHaveCSS('color', gold);
+  await expect(paper).toHaveCSS('--highlight-text', '#92400e');
+  await expect(projectIcon).toHaveCSS('background-color', gold);
+  await expect(deviceHighlight).toHaveCSS('color', gold);
+  await expect(primary).toHaveCSS('background-color', gold);
+  await expect(primary).toHaveCSS('color', 'rgb(33, 23, 10)');
+
+  await theme.click();
+  await expect(theme).toHaveAttribute('aria-pressed', 'true');
+  await expect(heroHighlight).toHaveCSS('color', amber);
+  await expect(careerHighlight).toHaveCSS('color', amber);
+  await expect(paper).toHaveCSS('--highlight-text', '#92400e');
+  await expect(projectIcon).toHaveCSS('background-color', gold);
+  await expect(deviceHighlight).toHaveCSS('color', gold);
+  await expect(primary).toHaveCSS('background-color', gold);
+
+  // WCAG contrast ratio for normal text on the two solid page backgrounds.
+  const contrast = (foreground, background) => {
+    const luminance = rgb => rgb.match(/\d+/g).map(Number).map(value => {
+      const channel = value / 255;
+      return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+    }).reduce((sum, channel, index) => sum + channel * [0.2126, 0.7152, 0.0722][index], 0);
+    const values = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
+    return (values[0] + 0.05) / (values[1] + 0.05);
+  };
+  expect(contrast(gold, 'rgb(16, 17, 15)')).toBeGreaterThanOrEqual(4.5);
+  expect(contrast(amber, 'rgb(245, 243, 238)')).toBeGreaterThanOrEqual(4.5);
+  expect(contrast('rgb(33, 23, 10)', gold)).toBeGreaterThanOrEqual(4.5);
+});
