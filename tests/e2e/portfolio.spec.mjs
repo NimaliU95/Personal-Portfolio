@@ -65,7 +65,6 @@ test('lime-green accent stays readable on dark and light surfaces', async ({ pag
   const paper = page.locator('#work');
   const projectIcon = page.locator('#work .project-top svg').first();
   const careerHighlight = page.locator('#experience .career-date').first();
-  const deviceHighlight = page.locator('.device-note small');
   const primary = page.locator('.hero .hero-primary');
   const theme = page.locator('#theme');
   const lime = 'rgb(199, 251, 117)';
@@ -80,7 +79,6 @@ test('lime-green accent stays readable on dark and light surfaces', async ({ pag
   await expect(careerHighlight).toHaveCSS('color', lime);
   await expect(paper).toHaveCSS('--highlight-text', '#365500');
   await expect(projectIcon).toHaveCSS('background-color', fill);
-  await expect(deviceHighlight).toHaveCSS('color', lime);
   await expect(primary).toHaveCSS('background-color', fill);
   await expect(primary).toHaveCSS('color', 'rgb(23, 32, 14)');
 
@@ -92,7 +90,7 @@ test('lime-green accent stays readable on dark and light surfaces', async ({ pag
   await expect(careerHighlight).toHaveCSS('color', deepGreen);
   await expect(paper).toHaveCSS('--highlight-text', '#365500');
   await expect(projectIcon).toHaveCSS('background-color', fill);
-  await expect(deviceHighlight).toHaveCSS('color', deepGreen);
+  await expect(page.locator('.unlock-icon')).toHaveCSS('background-color', lime);
   await expect(primary).toHaveCSS('background-color', fill);
 
   // WCAG contrast ratio for normal text on the two solid page backgrounds.
@@ -149,7 +147,6 @@ test('motion control is removed; decorative motion is finite and reduced motion 
   await expect(stage).toHaveClass(/motion-on/);
   await expect(stage.locator('.innovation-sweep')).toHaveCSS('animation-iteration-count', '1');
   await expect(stage.locator('.innovation-sweep')).toHaveCSS('animation-duration', '4s');
-  await expect(stage.locator('.mindset-word').last()).toHaveCSS('animation-iteration-count', '1');
   await expect.poll(() => stage.evaluate(element =>
     element.getAnimations({ subtree: true }).every(animation =>
       animation.effect.getComputedTiming().endTime <= 5000
@@ -194,7 +191,15 @@ test('full-size phone is freestanding and fits desktop and narrow mobile screens
   expect(size.height / size.width).toBeCloseTo(19.5 / 9, 1);
   await expect(phone.locator('.device-screen')).toBeVisible();
   await expect(page.locator('#unlock')).toBeVisible();
-  await expect(stage.locator('.mindset')).toBeVisible();
+  await expect(stage.locator('.mindset, .device-note, .mindset-word')).toHaveCount(0);
+  const visual = page.locator('.hero .visual');
+  await expect(visual.getByText('03 / ENGINEERING MINDSET', { exact: true })).toHaveCount(0);
+  await expect(visual.getByText('02 / FULL STACK', { exact: true })).toHaveCount(0);
+  await expect(visual.getByText('Interactive device preview', { exact: true })).toHaveCount(0);
+  await expect(visual.locator('.device-footer')).toHaveText('Switch to Android');
+  await expect(visual.getByRole('button', { name: 'Switch to Android' })).toBeVisible();
+  const stageSize = await stage.boundingBox();
+  expect(stageSize.height - size.height).toBeLessThanOrEqual(20);
 
   await page.setViewportSize({ width: 1003, height: 840 });
   await page.evaluate(() => globalThis.scrollTo(0, 0));

@@ -7,16 +7,13 @@ A personal portfolio for Nimali Udeshika. Run `npm ci`, `npm run dev`, `npm run 
 Edit `public/publications.js` to supply the two article URLs, titles and optional metadata. No Medium requests occur until a visitor clicks a configured link. The portrait is local.
 
 ## Lock-screen hero
-The enlarged, freestanding responsive phone sits directly on the page without a background card. The device uses the local portrait as wallpaper, a live local clock, keyboard-accessible unlock/relock controls and a CSS Android/iOS appearance toggle. The standalone architecture section has been removed; the Engineering Lab has also been removed. No external Medium requests are made.
+The enlarged, freestanding responsive phone sits directly on the page without a background card or decorative labels. The device uses the local portrait as wallpaper, a live local clock, keyboard-accessible unlock/relock controls and a CSS Android/iOS appearance toggle. The standalone architecture section has been removed; the Engineering Lab has also been removed. No external Medium requests are made.
 
 ## Certificate gallery
 Copy certificate images into public/certificates/ and edit public/certifications.js. Set image to a relative path such as certificates/claude.webp and url to the official HTTPS verification link. No images or links are fabricated. Motion respects reduced-motion preferences.
 
-## Device mindset motion
-Six editorial labels reveal once, then remain static. Replay is optional and disabled for reduced-motion preferences. No external dependencies.
-
 ## Living Innovation
-The hero retains the local graduation portrait and adds entrance motion, light sweep, cursor tilt and eight animated mindset keywords. Decorative entrance motion settles automatically, the constellation reacts to the pointer rather than looping continuously, and reduced-motion preferences disable the effects.
+The hero retains the local graduation portrait and adds entrance motion, light sweep and cursor tilt. Decorative entrance motion settles automatically, the constellation reacts to the pointer rather than looping continuously, and reduced-motion preferences disable the effects.
 
 ## Publications update
 Both supplied Medium links are now configured in public/publications.js. No external embeds or API requests are required.
