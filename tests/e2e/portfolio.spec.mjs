@@ -152,6 +152,14 @@ test('motion control is removed; decorative motion is finite and reduced motion 
   await expect(stage.locator('#handset')).toHaveCSS('animation-duration', '4.2s');
   const ringAnimation = () => stage.evaluate(element => element.ownerDocument.defaultView.getComputedStyle(element, '::before').animationName);
   expect(await ringAnimation()).toBe('preview-breathe');
+  const orbit = stage.locator('.orbit-field');
+  await expect(orbit).toHaveAttribute('aria-hidden', 'true');
+  await expect(orbit).toHaveCSS('pointer-events', 'none');
+  const sparks = orbit.locator('.orbit-particle');
+  await expect(sparks).toHaveCount(8);
+  await expect(sparks.first()).toHaveCSS('animation-name', 'orbit-spark');
+  const orbitAnimation = () => orbit.evaluate(element => element.ownerDocument.defaultView.getComputedStyle(element, '::before').animationName);
+  expect(await orbitAnimation()).toBe('orbit-drift');
   await expect.poll(() => stage.evaluate(element =>
     element.getAnimations({ subtree: true }).every(animation =>
       animation.effect.getComputedTiming().endTime <= 5000
@@ -178,6 +186,8 @@ test('motion control is removed; decorative motion is finite and reduced motion 
   await expect(stage.locator('.innovation-sweep')).toHaveCSS('animation-name', 'none');
   await expect(stage.locator('#handset')).toHaveCSS('animation-name', 'none');
   expect(await ringAnimation()).toBe('none');
+  await expect(sparks.first()).toHaveCSS('animation-name', 'none');
+  expect(await orbitAnimation()).toBe('none');
   await expect(page.locator('.constellation')).toBeHidden();
   await expect(stage.locator('#handset')).toBeVisible();
   expect(failures).toEqual([]);
