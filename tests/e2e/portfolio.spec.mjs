@@ -152,14 +152,10 @@ test('motion control is removed; decorative motion is finite and reduced motion 
   await expect(stage.locator('#handset')).toHaveCSS('animation-duration', '4.2s');
   const ringAnimation = () => stage.evaluate(element => element.ownerDocument.defaultView.getComputedStyle(element, '::before').animationName);
   expect(await ringAnimation()).toBe('preview-breathe');
-  const orbit = stage.locator('.orbit-field');
-  await expect(orbit).toHaveAttribute('aria-hidden', 'true');
-  await expect(orbit).toHaveCSS('pointer-events', 'none');
-  const sparks = orbit.locator('.orbit-particle');
-  await expect(sparks).toHaveCount(8);
-  await expect(sparks.first()).toHaveCSS('animation-name', 'orbit-spark');
-  const orbitAnimation = () => orbit.evaluate(element => element.ownerDocument.defaultView.getComputedStyle(element, '::before').animationName);
-  expect(await orbitAnimation()).toBe('orbit-drift');
+  await expect(stage.locator('.orbit-field, .orbit-particle')).toHaveCount(0);
+  const detailPointerEvents = () => stage.evaluate(element => element.ownerDocument.defaultView.getComputedStyle(element, '::after').pointerEvents);
+  expect(await detailPointerEvents()).toBe('none');
+
   await expect.poll(() => stage.evaluate(element =>
     element.getAnimations({ subtree: true }).every(animation =>
       animation.effect.getComputedTiming().endTime <= 5000
@@ -186,8 +182,7 @@ test('motion control is removed; decorative motion is finite and reduced motion 
   await expect(stage.locator('.innovation-sweep')).toHaveCSS('animation-name', 'none');
   await expect(stage.locator('#handset')).toHaveCSS('animation-name', 'none');
   expect(await ringAnimation()).toBe('none');
-  await expect(sparks.first()).toHaveCSS('animation-name', 'none');
-  expect(await orbitAnimation()).toBe('none');
+
   await expect(page.locator('.constellation')).toBeHidden();
   await expect(stage.locator('#handset')).toBeVisible();
   expect(failures).toEqual([]);
@@ -219,6 +214,7 @@ test('framed phone preview fits desktop and narrow mobile screens', async ({ pag
   const stageSize = await stage.boundingBox();
   expect(stageSize.height - size.height).toBeGreaterThan(20);
   expect(stageSize.width).toBeGreaterThan(size.width);
+  expect(stageSize.width).toBeLessThanOrEqual(460);
   expect(size.x).toBeGreaterThan(stageSize.x);
   expect(size.x + size.width).toBeLessThan(stageSize.x + stageSize.width);
 
