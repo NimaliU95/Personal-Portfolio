@@ -177,13 +177,14 @@ test('motion control is removed; decorative motion is finite and reduced motion 
 });
 
 
-test('full-size phone is freestanding and fits desktop and narrow mobile screens', async ({ page }) => {
+test('framed phone preview fits desktop and narrow mobile screens', async ({ page }) => {
   await page.goto('/');
   const stage = page.locator('.device-stage');
   const phone = page.locator('#handset');
   await expect(stage).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
-  await expect(stage).toHaveCSS('background-image', 'none');
-  await expect(stage).toHaveCSS('border-top-width', '0px');
+  await expect(stage).toHaveCSS('background-image', /radial-gradient/);
+  await expect(stage).toHaveCSS('border-top-left-radius', /^(22|30)px$/);
+  await expect(stage).toHaveCSS('border-top-width', '1px');
   await expect(stage.locator('.device-halo, .innovation-orbits')).toHaveCount(0);
   await expect(phone).toBeVisible();
   const size = await phone.boundingBox();
@@ -199,7 +200,10 @@ test('full-size phone is freestanding and fits desktop and narrow mobile screens
   await expect(visual.locator('.device-footer')).toHaveText('Switch to Android');
   await expect(visual.getByRole('button', { name: 'Switch to Android' })).toBeVisible();
   const stageSize = await stage.boundingBox();
-  expect(stageSize.height - size.height).toBeLessThanOrEqual(20);
+  expect(stageSize.height - size.height).toBeGreaterThan(20);
+  expect(stageSize.width).toBeGreaterThan(size.width);
+  expect(size.x).toBeGreaterThan(stageSize.x);
+  expect(size.x + size.width).toBeLessThan(stageSize.x + stageSize.width);
 
   await page.setViewportSize({ width: 1003, height: 840 });
   await page.evaluate(() => globalThis.scrollTo(0, 0));
@@ -211,7 +215,7 @@ test('full-size phone is freestanding and fits desktop and narrow mobile screens
   await page.setViewportSize({ width: 320, height: 568 });
   await phone.scrollIntoViewIfNeeded();
   const narrow = await phone.boundingBox();
-  expect(narrow.width).toBeGreaterThan(238);
+  expect(narrow.width).toBeGreaterThan(220);
   expect(narrow.x).toBeGreaterThanOrEqual(0);
   expect(narrow.x + narrow.width).toBeLessThanOrEqual(320);
   expect(narrow.height / narrow.width).toBeCloseTo(19.5 / 9, 1);
