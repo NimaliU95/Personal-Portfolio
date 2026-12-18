@@ -13,7 +13,7 @@ The responsive phone sits in a rounded, dark green preview card with subtle conc
 Copy certificate images into public/certificates/ and edit public/certifications.js. Set image to a relative path such as certificates/claude.webp and url to the official HTTPS verification link. No images or links are fabricated. Motion respects reduced-motion preferences.
 
 ## Living Innovation
-The hero retains the local graduation portrait and adds entrance motion, light sweep and cursor tilt. Decorative entrance motion settles automatically, the constellation reacts to the pointer rather than looping continuously, and reduced-motion preferences disable the effects.
+The hero phone uses a subtle two-step entrance bob, a short light sweep and a matching pulse on the preview card rings. The phone stays steady during pointer, keyboard and gesture interaction. Decorative motion settles automatically, the constellation reacts to the pointer rather than looping continuously, and reduced-motion preferences disable the effects.
 
 ## Publications update
 Both supplied Medium links are now configured in public/publications.js. No external embeds or API requests are required.
