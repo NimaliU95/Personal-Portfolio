@@ -147,6 +147,11 @@ test('motion control is removed; decorative motion is finite and reduced motion 
   await expect(stage).toHaveClass(/motion-on/);
   await expect(stage.locator('.innovation-sweep')).toHaveCSS('animation-iteration-count', '1');
   await expect(stage.locator('.innovation-sweep')).toHaveCSS('animation-duration', '4s');
+  await expect(stage.locator('#handset')).toHaveCSS('animation-name', 'phone-bob');
+  await expect(stage.locator('#handset')).toHaveCSS('animation-iteration-count', '1');
+  await expect(stage.locator('#handset')).toHaveCSS('animation-duration', '4.2s');
+  const ringAnimation = () => stage.evaluate(element => element.ownerDocument.defaultView.getComputedStyle(element, '::before').animationName);
+  expect(await ringAnimation()).toBe('preview-breathe');
   await expect.poll(() => stage.evaluate(element =>
     element.getAnimations({ subtree: true }).every(animation =>
       animation.effect.getComputedTiming().endTime <= 5000
@@ -171,6 +176,8 @@ test('motion control is removed; decorative motion is finite and reduced motion 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(stage).not.toHaveClass(/motion-on/);
   await expect(stage.locator('.innovation-sweep')).toHaveCSS('animation-name', 'none');
+  await expect(stage.locator('#handset')).toHaveCSS('animation-name', 'none');
+  expect(await ringAnimation()).toBe('none');
   await expect(page.locator('.constellation')).toBeHidden();
   await expect(stage.locator('#handset')).toBeVisible();
   expect(failures).toEqual([]);
